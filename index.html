@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CALCULO DE RECORD DE CABLE DE PERFORACION</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="wrapper" id="appRoot">
+
+    <header class="topbar">
+      <h1>CALCULO DE RECORD DE CABLE DE PERFORACION</h1>
+      <div class="brand">Desarrollado por JMGP CORP</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Navegación principal">
+      <button class="tab-btn active" data-target="datosSection" role="tab" aria-selected="true">Datos</button>
+      <button class="tab-btn" data-target="calculosSection" role="tab">Cálculos</button>
+      <button class="tab-btn" data-target="resultadosSection" role="tab">Resultados / Export</button>
+    </nav>
+
+    <main id="mainContent">
+      <!-- DATOS -->
+      <section id="datosSection" class="tab-section" role="tabpanel">
+        <div class="card two-col">
+          <h2>DATOS DEL EQUIPO DE PERFORACIÓN <span class="card-brand">JMGP CORP</span></h2>
+          <div class="left">
+            <label>Nombre del equipo
+              <input id="equipoNombre" type="text" placeholder="Letras y/o números (ej. IDECO2100)">
+            </label>
+
+            <label>Capacidad del equipo (HP)
+              <input id="equipoCapacidad" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+
+            <label>Peso del block + swivel + top drive (kg)
+              <input id="m_block" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+
+            <label>Diámetro del cable (in) — acepta fracción (ej. 1 1/8)
+              <input id="diam_cable" type="text" placeholder="Fracción o decimal">
+            </label>
+
+            <label>Diámetro del tambor del malacate (in)
+              <input id="diam_tambor" class="num" type="text" inputmode="decimal" placeholder="Ej: 12 o 12 1/8">
+            </label>
+          </div>
+
+          <div class="right results" aria-live="polite">
+            <div class="res-row"><span class="label">Equipo</span><span id="out_equipo">—</span></div>
+            <div class="res-row"><span class="label">Capacidad (HP)</span><span id="out_capacidad">—</span></div>
+            <div class="res-row"><span class="label">M (kg)</span><span id="out_m">—</span></div>
+            <div class="res-row"><span class="label">Diam. cable (in)</span><span id="out_diam_cable">—</span></div>
+            <div class="res-row"><span class="label">Diam. tambor (in)</span><span id="out_diam_tambor">—</span></div>
+            <div class="res-row"><span class="label">Perímetro del malacate (m)</span><span id="out_perimetro">—</span></div>
+          </div>
+        </div>
+
+        <!-- FACTOR FLOTACION -->
+        <div class="card two-col">
+          <h2>CALCULA EL FACTOR DE FLOTACIÓN <button class="desc-btn" data-for="desc_ff">?</button></h2>
+          <div class="left">
+            <label>Densidad del lodo (gr/cc)
+              <input id="densidad_lodo" class="num" type="text" inputmode="decimal" placeholder="Ej: 1.10">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">F.f</span><span id="ff">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_ff">F.f (Factor de flotacion) se usa para compensar la pérdida de peso aparente de la sarta de perforación debido a su inmersión en el fluido de perforación.</div>
+
+        <!-- PESO AJUSTADO -->
+        <div class="card two-col">
+          <h2>CÁLCULO DEL PESO AJUSTADO DE LA TP <button class="desc-btn" data-for="desc_peso">?</button></h2>
+          <div class="left">
+            <label>Peso total de la sarta (kg) <small>(sin top drive y block)</small>
+              <input id="peso_sarta" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+            <label>Longitud total de la sarta (m)
+              <input id="long_sarta" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">Peso ajustado (kg/m)</span><span id="peso_ajustado">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_peso">Calculo de peso ajustado es igual a la suma del peso total flotado de la sarta de perforación (TP+HW+DC) menos el peso del block, top drive y swivel entre la longitud total de la sarta.</div>
+
+        <!-- CONSTANTE C -->
+        <div class="card two-col">
+          <h2>CÁLCULO DE LA CONSTANTE C <button class="desc-btn" data-for="desc_c">?</button></h2>
+          <div class="left">
+            <label>Longitud HW (m)
+              <input id="long_hw" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+            <label>Longitud DC (m)
+              <input id="long_dc" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+            <label>Peso HW (kg)
+              <input id="peso_hw" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+            <label>Peso DC (kg)
+              <input id="peso_dc" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">Long. total BHA (m)</span><span id="long_bha">—</span></div>
+            <div class="res-row"><span class="label">Peso total BHA (kg)</span><span id="peso_bha">—</span></div>
+            <div class="res-row"><span class="label">Constante C</span><span id="const_c">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_c">Calculo de la constante C Diferencia entre el peso de los DC y el peso ajustado flotado por la longitud de la HTTA</div>
+      </section>
+
+      <!-- CALCULOS (sin cambios) -->
+      <section id="calculosSection" class="tab-section" style="display:none" role="tabpanel">
+        <div class="card two-col">
+          <h2>TRABAJO DE CABLE VIAJE REDONDO <button class="desc-btn" data-for="desc_tvr1">?</button></h2>
+          <div class="left">
+            <label>Profundidad del viaje P (m)
+              <input id="p_vr" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+            <label>Longitud de una lingada L (m)
+              <input id="l_vr" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">TVR1 (Ton-km)</span><span id="tvr1">—</span></div>
+            <div class="res-row"><span class="label">Viaje sencillo (Ton-km)</span><span id="viaje_sencillo">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_tvr1">TVR1 trabajo de cable realizado de punto A al punto B y del punto B al punto A, ejemplo de 0m a 2000 m y de 2000m a 0 m en una sola actividad, Viaje sencillo es el trabajo de cable realizado de punto A al punto B, ejemplo de 0 a 2000 m, es la mitad de TVR1.</div>
+
+        <div class="card two-col">
+          <h2>TRABAJO DE CABLE PERFORANDO <button class="desc-btn" data-for="desc_tvr2">?</button></h2>
+          <div class="left">
+            <label>Profundidad del viaje P2 (m)
+              <input id="p2" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">TVR2 (Ton-km)</span><span id="tvr2">—</span></div>
+            <div class="res-row"><span class="label">TP (no repasa)</span><span id="tp_nr">—</span></div>
+            <div class="res-row"><span class="label">TP (repasa)</span><span id="tp_repasa">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_tvr2">TVR2 es un cálculo de viaje redondo a la profundidad ingresada. NOTA: PARA CALCULAR TP (no repasa) y Tp (repasa) es necesario calcular TVR1 como el punto de inicio de la Perforación y TVR2 el punto final.</div>
+
+        <div class="card two-col">
+          <h2>TRABAJO DE CABLE CON TP FRANCA <button class="desc-btn" data-for="desc_ttf">?</button></h2>
+          <div class="left">
+            <label>Profundidad del viaje P3 (m)
+              <input id="p3" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">TTF redondo (Ton-km)</span><span id="ttf">—</span></div>
+            <div class="res-row"><span class="label">TTF sencillo (Ton-km)</span><span id="ttf_sencillo">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_ttf">Trabajo Tp franca TTF redondo es el trabajo realizado sin BHA de punto A al punto B y del punto B al punto A. Trabajo Tp franca TTF sencillo es igual a (TTF/2).</div>
+
+        <div class="card two-col">
+          <h2>TRABAJO DE CABLE METIENDO TR <button class="desc-btn" data-for="desc_ttr">?</button></h2>
+          <div class="left">
+            <label>Profundidad del viaje P4 (m)
+              <input id="p4" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+            <label>Peso ajustado TR (WTR) (kg)
+              <input id="wtr" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+            <label>Longitud de un tramo de TR (m)
+              <input id="l_tr" class="num" type="text" inputmode="decimal" placeholder="Ingresa el dato">
+            </label>
+          </div>
+          <div class="right results">
+            <div class="res-row"><span class="label">TTR (Ton-km)</span><span id="ttr">—</span></div>
+          </div>
+        </div>
+        <div class="calc-desc" id="desc_ttr">Trabajo del cable metiendo TR TTR es igual a solo bajar la TR al fondo; SI y solo SI se decide sacar la TR multiplicar TTR por 2.</div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section id="resultadosSection" class="tab-section" style="display:none" role="tabpanel">
+        <div class="card">
+          <h2>RESUMEN</h2>
+          <div class="summary large" id="summaryLarge">
+            <div><strong>TVR1</strong> <div id="s_tvr1_big">—</div></div>
+            <div><strong>TVR2</strong> <div id="s_tvr2_big">—</div></div>
+            <div><strong>TP (no repasa)</strong> <div id="s_tp_nr_big">—</div></div>
+            <div><strong>TP (repasa)</strong> <div id="s_tp_repasa_big">—</div></div>
+            <div><strong>TTF redondo</strong> <div id="s_ttf_big">—</div></div>
+            <div><strong>TTF sencillo</strong> <div id="s_ttf_sencillo_big">—</div></div>
+            <div><strong>TTR</strong> <div id="s_ttr_big">—</div></div>
+          </div>
+          <div class="sidebar-actions" style="margin-top:12px">
+            <button id="exportPdfBtn">Exportar PDF (corporativo)</button>
+            <button id="exportExcelBtn">Exportar Excel</button>
+            <button id="resetBtn" class="danger">Resetear</button>
+          </div>
+        </div>
+
+        <!-- DATOS ADICIONALES DE LA OPERACIÓN -->
+        <div class="card">
+          <h2>DATOS ADICIONALES DE LA OPERACIÓN <span class="card-brand">JMGP CORP</span></h2>
+          <div class="two-col">
+            <div class="left">
+              <label>Longitud de cable cortado (m)
+                <input id="long_cable_cortado" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+
+              <label>Longitud de cable deslizado (m)
+                <input id="long_cable_deslizado" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+
+              <label>TON-KM antes del corte
+                <input id="tonkm_antes" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+
+              <label>TON-KM después del corte
+                <input id="tonkm_despues" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+            </div>
+
+            <div class="right">
+              <label>¿Lubricó el cable?
+                <select id="lubrico_cable">
+                  <option value="">Selecciona</option>
+                  <option value="Sí">Sí</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+
+              <label>Torque de grapa de malacate (lb-ft)
+                <input id="torque_malacate" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+
+              <label>Torque de ancla de línea muerta (lb-ft)
+                <input id="torque_linea_muerta" class="num" type="text" inputmode="decimal" placeholder="Ingresa el valor">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ULTIMA OPERACION ANTES DEL CORTE O DESLIZ -->
+        <div class="card">
+          <h2>ULTIMA OPERACION ANTES DEL CORTE O DESLIZ</h2>
+          <textarea id="ultima_operacion" maxlength="300" class="textarea-corporativo" placeholder="Describe brevemente (máx ~50 palabras)"></textarea>
+        </div>
+
+        <!-- RESPONSABLE & FIRMA (solo dos campos, estilo corporativo) -->
+        <div class="card responsable-card">
+          <h2>RESPONSABLE & FIRMA</h2>
+          <div class="responsable-fields">
+            <label>Nombre del responsable
+              <input id="nombre_responsable" type="text" placeholder="Ingresa texto y números">
+            </label>
+
+            <label>Firma
+              <input id="firma_responsable" type="text" placeholder="Ingresa texto y números">
+            </label>
+          </div>
+        </div>
+
+        <footer>© JMGP CORP</footer>
+      </section>
+    </main>
+
+    <div id="modalOverlay" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <h3>Faltan datos</h3>
+        <div id="modalMessage">Faltan datos requeridos.</div>
+        <div style="text-align:right;margin-top:12px">
+          <button id="modalOk">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
